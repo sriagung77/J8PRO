@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Mengajar SMK Pro V6</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f8fafc;
+            color: #334155;
+            overflow-x: hidden;
+        }
+
+        /* Background Animasi Gradient Biru-Ungu Keren */
+        .bg-animated {
+            background: linear-gradient(-45deg, #3b82f6, #8b5cf6, #06b6d4, #6366f1);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+        }
+
+        .form-section-title {
+            color: #4f46e5;
+            font-weight: 800;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #e0e7ff;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        /* Input Styling */
+        .input-cool {
+            background-color: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px;
+            width: 100%;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        .input-cool:focus {
+            border-color: #6366f1;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            outline: none;
+        }
+        label { font-weight: 600; font-size: 0.9rem; color: #475569; margin-bottom: 6px; display: block; }
+
+        /* Button Tab */
+        .nav-tab.active {
+            background: #4f46e5; color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        }
+
+        /* Musik Float */
+        .music-float {
+            position: fixed; bottom: 30px; right: 30px; z-index: 100;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce { 0%, 100% {transform: translateY(0);} 50% {transform: translateY(-6px);} }
+
+        .helper-text { font-size: 0.75rem; color: #64748b; margin-top: 4px; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-animated"></div>
+
+    <div class="container mx-auto px-4 py-8 max-w-6xl relative z-10">
+        
+        <div class="glass-panel p-6 mb-6 flex flex-col md:flex-row justify-between items-center gap-4 animate__animated animate__fadeInDown">
+            <div>
+                <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-500">
+                    Jurnal Mengajar SMK
+                </h1>
+                <p class="text-gray-500 text-sm font-medium">Kurikulum Merdeka • 24 Kelas • Desain Pembelajaran Lengkap</p>
+            </div>
+            
+            <div onclick="openConfigModal()" class="bg-indigo-50 border border-indigo-100 px-5 py-3 rounded-xl cursor-pointer hover:bg-indigo-100 transition shadow-sm text-right">
+                <div class="text-xs text-indigo-500 font-bold uppercase tracking-wide">Profil Guru</div>
+                <div class="font-bold text-gray-800 text-lg" id="displayNama">Guru Belum Diatur</div>
+                <div class="text-xs text-gray-600"><span id="displayMapel">-</span> | <span id="displaySekolah">-</span></div>
+            </div>
+        </div>
+
+        <div class="flex justify-center gap-4 mb-8 animate__animated animate__fadeInUp">
+            <button onclick="switchTab('input')" class="nav-tab active px-8 py-3 rounded-full font-bold bg-white text-gray-600 shadow-sm transition hover:scale-105">
+                ✏️ Input Jurnal
+            </button>
+            <button onclick="switchTab('list')" class="nav-tab px-8 py-3 rounded-full font-bold bg-white text-gray-600 shadow-sm transition hover:scale-105">
+                📚 Data & Laporan
+            </button>
+        </div>
+
+        <div id="tab-input" class="glass-panel p-6 md:p-10 animate__animated animate__fadeIn">
+            <form id="journalForm">
+                
+                <h3 class="form-section-title">📌 A. Identitas & Kelas</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div>
+                        <label>Tanggal</label>
+                        <input type="date" id="tanggal" required class="input-cool">
+                    </div>
+                    <div>
+                        <label>Kelas (24 Rombel)</label>
+                        <select id="kelas" required class="input-cool">
+                            <option value="">-- Pilih Kelas --</option>
+                            </select>
+                    </div>
+                    <div>
+                        <label>Semester</label>
+                        <select id="semester" class="input-cool">
+                            <option value="Ganjil">Ganjil</option>
+                            <option value="Genap">Genap</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3 class="form-section-title">📘 B. Desain Pembelajaran</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="md:col-span-2">
+                        <label>Capaian Pembelajaran (CP)</label>
+                        <textarea id="cp" rows="2" class="input-cool" placeholder="Tuliskan capaian pembelajaran sesuai fase..."></textarea>
+                    </div>
+                    
+                    <div>
+                        <label>Tujuan Pembelajaran (TP)</label>
+                        <textarea id="tp" rows="2" class="input-cool" placeholder="Rumusan kompetensi yang diharapkan dicapai..."></textarea>
+                    </div>
+                    <div>
+                        <label>Topik Pembelajaran</label>
+                        <textarea id="topik" rows="2" class="input-cool" placeholder="Topik relevan dengan capaian dan tujuan..." required></textarea>
+                    </div>
+
+                    <div>
+                        <label>Lintas Disiplin Ilmu</label>
+                        <input type="text" id="lintas_ilmu" class="input-cool" placeholder="Mapel lain yang relevan...">
+                    </div>
+                    <div>
+                        <label>Praktik Pedagogis</label>
+                        <input type="text" id="pedagogis" class="input-cool" placeholder="Model/Strategi (PBL, PjBL, Inkuiri, dll)..." required>
+                    </div>
+
+                    <div>
+                        <label>Kemitraan Pembelajaran</label>
+                        <input type="text" id="kemitraan" class="input-cool" placeholder="Guru lain, Orang tua, DUDI, Tokoh...">
+                    </div>
+                    <div>
+                        <label>Lingkungan Pembelajaran</label>
+                        <input type="text" id="lingkungan" class="input-cool" placeholder="Kelas, Lab, LMS, Perpustakaan...">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label>Pemanfaatan Digital</label>
+                        <input type="text" id="digital" class="input-cool" placeholder="Video, Quizizz, Google Classroom, Forum Daring...">
+                        <p class="helper-text">Teknologi yang menciptakan pembelajaran interaktif & kolaboratif.</p>
+                    </div>
+                </div>
+
+                <h3 class="form-section-title">🌟 C. Profil Pancasila & Refleksi</h3>
+                <div class="mb-6 bg-blue-50 p-5 rounded-xl border border-blue-100">
+                    <label class="mb-3 block text-blue-800">Dimensi Profil Pelajar Pancasila (Centang yang muncul):</label>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <div class="flex items-center"><input type="checkbox" id="p5_1" class="w-5 h-5 mr-2 accent-indigo-600"><label for="p5_1" class="mb-0">Beriman & Bertakwa</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="p5_2" class="w-5 h-5 mr-2 accent-indigo-600"><label for="p5_2" class="mb-0">Berkebinekaan Global</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="p5_3" class="w-5 h-5 mr-2 accent-indigo-600"><label for="p5_3" class="mb-0">Bergotong Royong</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="p5_4" class="w-5 h-5 mr-2 accent-indigo-600"><label for="p5_4" class="mb-0">Mandiri</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="p5_5" class="w-5 h-5 mr-2 accent-indigo-600"><label for="p5_5" class="mb-0">Bernalar Kritis</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="p5_6" class="w-5 h-5 mr-2 accent-indigo-600"><label for="p5_6" class="mb-0">Kreatif</label></div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <label>Catatan / Kejadian Penting</label>
+                        <textarea id="catatan" rows="3" class="input-cool" placeholder="Refleksi proses pembelajaran hari ini..."></textarea>
+                    </div>
+                    <div>
+                        <label>Tindak Lanjut</label>
+                        <textarea id="tindak_lanjut" rows="3" class="input-cool" placeholder="Rencana perbaikan kedepan..."></textarea>
+                    </div>
+                </div>
+
+                <h3 class="form-section-title">📋 D. Kehadiran Siswa</h3>
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <div class="text-center">
+                        <label>Hadir</label>
+                        <input type="number" id="hadir" class="input-cool text-center" placeholder="0">
+                    </div>
+                    <div class="text-center">
+                        <label>Sakit</label>
+                        <input type="number" id="sakit" class="input-cool text-center" placeholder="0">
+                    </div>
+                    <div class="text-center">
+                        <label>Izin/Alpha</label>
+                        <input type="number" id="izin" class="input-cool text-center" placeholder="0">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-700 hover:to-cyan-700 text-white font-bold py-4 rounded-xl shadow-lg transform transition active:scale-95 text-lg">
+                    💾 SIMPAN JURNAL LENGKAP
+                </button>
+
+            </form>
+        </div>
+
+        <div id="tab-list" class="hidden glass-panel p-6 animate__animated animate__fadeIn">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                <h2 class="text-xl font-bold text-gray-800">📂 Database Jurnal</h2>
+                <div class="flex gap-2">
+                    <button onclick="downloadExcel()" class="bg-green-600 text-white px-4 py-2 rounded-lg font-bold shadow hover:bg-green-700 transition flex items-center gap-2">
+                        📊 Excel Lengkap
+                    </button>
+                    <button onclick="downloadPDF()" class="bg-red-600 text-white px-4 py-2 rounded-lg font-bold shadow hover:bg-red-700 transition flex items-center gap-2">
+                        📄 PDF
+                    </button>
+                    <button onclick="clearAllData()" class="bg-gray-200 text-gray-600 px-4 py-2 rounded-lg font-bold hover:bg-gray-300 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-gray-200">
+                <table class="w-full text-sm text-left text-gray-600">
+                    <thead class="text-xs text-white uppercase bg-indigo-600">
+                        <tr>
+                            <th class="px-4 py-3">Tanggal</th>
+                            <th class="px-4 py-3">Kelas</th>
+                            <th class="px-4 py-3">Topik & Pedagogis</th>
+                            <th class="px-4 py-3">Kehadiran (H/S/I)</th>
+                            <th class="px-4 py-3 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="bg-white">
+                        </tbody>
+                </table>
+                <div id="emptyState" class="text-center py-10 text-gray-400 hidden">
+                    Belum ada data tersimpan.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="music-float">
+        <button id="musicBtn" onclick="toggleMusic()" class="bg-indigo-600 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center border-4 border-white text-2xl transition hover:scale-110 cursor-pointer">
+            🎵
+        </button>
+    </div>
+    <audio id="bgMusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=summer-party-15966.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // --- KONFIGURASI ---
+        const APP_KEY = 'JURNAL_SMK_V6';
+        const CONFIG_KEY = 'CONFIG_SMK_V6';
+        let isMusicPlaying = false;
+
+        // --- DAFTAR KELAS (24 KELAS) ---
+        const classList = [
+            "X TKR A", "X TKR B", "X TKR C", "X TKR D",
+            "XI TKR A", "XI TKR B", "XI TKR C", "XI TKR D",
+            "XII TKR A", "XII TKR B", "XII TKR C", "XII TKR D",
+            "X TSM A", "X TSM B", 
+            "XI TSM A", "XI TSM B", 
+            "XII TSM A", "XII TSM B",
+            "X TB A", "X TB B", 
+            "XI TB A", "XI TB B", 
+            "XII TB A", "XII TB B"
+        ];
+
+        // --- INISIALISASI ---
+        window.addEventListener('load', () => {
+            populateClasses();
+            checkConfig();
+            setTodayDate();
+            renderTable();
+        });
+
+        function populateClasses() {
+            const select = document.getElementById('kelas');
+            classList.forEach(cls => {
+                const option = document.createElement('option');
+                option.value = cls;
+                option.innerText = cls;
+                select.appendChild(option);
+            });
+        }
+
+        // --- LOGIK CONFIG PROFIL ---
+        function checkConfig() {
+            const config = JSON.parse(localStorage.getItem(CONFIG_KEY));
+            if (!config) {
+                openConfigModal(true);
+            } else {
+                updateUIConfig(config);
+            }
+        }
+
+        function updateUIConfig(config) {
+            document.getElementById('displayNama').innerText = config.nama || 'Guru';
+            document.getElementById('displayMapel').innerText = config.mapel || '-';
+            document.getElementById('displaySekolah').innerText = config.sekolah || '-';
+        }
+
+        function openConfigModal(firstTime = false) {
+            const config = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
+            Swal.fire({
+                title: firstTime ? 'Selamat Datang!' : 'Pengaturan Profil',
+                html: `
+                    <input id="swal-nama" class="swal2-input" placeholder="Nama Guru" value="${config.nama || ''}">
+                    <input id="swal-nip" class="swal2-input" placeholder="NIP (Opsional)" value="${config.nip || ''}">
+                    <input id="swal-sekolah" class="swal2-input" placeholder="Nama Sekolah" value="${config.sekolah || ''}">
+                    <input id="swal-mapel" class="swal2-input" placeholder="Mata Pelajaran" value="${config.mapel || ''}">
+                    <input id="swal-ta" class="swal2-input" placeholder="Tahun Ajaran (2024/2025)" value="${config.ta || '2024/2025'}">
+                `,
+                confirmButtonText: 'Simpan Data',
+                allowOutsideClick: !firstTime,
+                preConfirm: () => {
+                    return {
+                        nama: document.getElementById('swal-nama').value,
+                        nip: document.getElementById('swal-nip').value,
+                        sekolah: document.getElementById('swal-sekolah').value,
+                        mapel: document.getElementById('swal-mapel').value,
+                        ta: document.getElementById('swal-ta').value
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    localStorage.setItem(CONFIG_KEY, JSON.stringify(result.value));
+                    updateUIConfig(result.value);
+                    Swal.fire('Tersimpan', '', 'success');
+                }
+            });
+        }
+
+        // --- UI & TOOLS ---
+        function setTodayDate() { document.getElementById('tanggal').valueAsDate = new Date(); }
+        
+        function switchTab(tab) {
+            document.getElementById('tab-input').classList.add('hidden');
+            document.getElementById('tab-list').classList.add('hidden');
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if(tab === 'list') renderTable();
+        }
+
+        function toggleMusic() {
+            const audio = document.getElementById('bgMusic');
+            const btn = document.getElementById('musicBtn');
+            if (isMusicPlaying) {
+                audio.pause();
+                btn.innerHTML = '🎵';
+            } else {
+                audio.volume = 0.3;
+                audio.play();
+                btn.innerHTML = '⏸️';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        // --- DATA MANAGEMENT ---
+        document.getElementById('journalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Kumpulkan Checklist P5
+            const p5 = [];
+            for(let i=1; i<=6; i++) {
+                if(document.getElementById(`p5_${i}`).checked) {
+                    p5.push(document.querySelector(`label[for="p5_${i}"]`).innerText);
+                }
+            }
+
+            const newData = {
+                id: Date.now(),
+                tanggal: document.getElementById('tanggal').value,
+                kelas: document.getElementById('kelas').value,
+                semester: document.getElementById('semester').value,
+                
+                // Desain Pembelajaran
+                cp: document.getElementById('cp').value,
+                tp: document.getElementById('tp').value,
+                topik: document.getElementById('topik').value,
+                lintas_ilmu: document.getElementById('lintas_ilmu').value,
+                pedagogis: document.getElementById('pedagogis').value,
+                kemitraan: document.getElementById('kemitraan').value,
+                lingkungan: document.getElementById('lingkungan').value,
+                digital: document.getElementById('digital').value,
+
+                // Refleksi
+                p5: p5.join(', '),
+                catatan: document.getElementById('catatan').value,
+                tindak_lanjut: document.getElementById('tindak_lanjut').value,
+
+                // Absen
+                hadir: document.getElementById('hadir').value || 0,
+                sakit: document.getElementById('sakit').value || 0,
+                izin: document.getElementById('izin').value || 0
+            };
+
+            const data = JSON.parse(localStorage.getItem(APP_KEY) || '[]');
+            data.unshift(newData);
+            localStorage.setItem(APP_KEY, JSON.stringify(data));
+
+            // Efek & Reset
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            Swal.fire({ title: 'Berhasil!', text: 'Jurnal Desain Pembelajaran Tersimpan.', icon: 'success', timer: 1500, showConfirmButton: false });
+            
+            // Reset input text fields only (keep date/class selection for convenience?) No, reset most.
+            document.getElementById('cp').value = '';
+            document.getElementById('tp').value = '';
+            document.getElementById('topik').value = '';
+            document.getElementById('lintas_ilmu').value = '';
+            document.getElementById('pedagogis').value = '';
+            document.getElementById('kemitraan').value = '';
+            document.getElementById('lingkungan').value = '';
+            document.getElementById('digital').value = '';
+            document.getElementById('catatan').value = '';
+            document.getElementById('tindak_lanjut').value = '';
+        });
+
+        function renderTable() {
+            const data = JSON.parse(localStorage.getItem(APP_KEY) || '[]');
+            const tbody = document.getElementById('tableBody');
+            
+            if (data.length === 0) {
+                tbody.innerHTML = '';
+                document.getElementById('emptyState').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('emptyState').classList.add('hidden');
+
+            tbody.innerHTML = data.map(item => `
+                <tr class="border-b hover:bg-gray-50 transition">
+                    <td class="px-4 py-3 font-medium whitespace-nowrap">${item.tanggal}</td>
+                    <td class="px-4 py-3"><span class="bg-indigo-100 text-indigo-700 px-2 py-1 rounded text-xs font-bold">${item.kelas}</span></td>
+                    <td class="px-4 py-3">
+                        <div class="font-bold text-gray-700">${item.topik}</div>
+                        <div class="text-xs text-gray-500">Metode: ${item.pedagogis}</div>
+                    </td>
+                    <td class="px-4 py-3 text-center font-mono text-sm">${item.hadir} / ${item.sakit} / ${item.izin}</td>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="deleteItem(${item.id})" class="text-red-500 hover:bg-red-50 p-2 rounded transition">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteItem(id) {
+            if(confirm('Hapus data jurnal ini?')) {
+                const data = JSON.parse(localStorage.getItem(APP_KEY)).filter(i => i.id !== id);
+                localStorage.setItem(APP_KEY, JSON.stringify(data));
+                renderTable();
+            }
+        }
+
+        function clearAllData() {
+            if(confirm('PERINGATAN: Semua data akan dihapus!')) {
+                localStorage.removeItem(APP_KEY);
+                renderTable();
+            }
+        }
+
+        // --- EXPORT FUNCTIONALITY ---
+        function downloadExcel() {
+            const data = JSON.parse(localStorage.getItem(APP_KEY) || '[]');
+            const config = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
+            
+            if(data.length === 0) return alert('Data kosong!');
+
+            // Header Data
+            const wsData = [
+                ['JURNAL MENGAJAR & DESAIN PEMBELAJARAN'],
+                [`SEKOLAH: ${config.sekolah || ''}`],
+                [`GURU: ${config.nama || ''}`, `MAPEL: ${config.mapel || ''}`, `TA: ${config.ta || ''}`],
+                [],
+                // Kolom Lengkap
+                ['Tanggal', 'Kelas', 'Semester', 'Capaian Pembelajaran (CP)', 'Tujuan Pembelajaran (TP)', 'Topik', 'Lintas Ilmu', 'Pedagogis', 'Kemitraan', 'Lingkungan', 'Digital', 'Profil P5', 'Catatan', 'Tindak Lanjut', 'Hadir', 'Sakit', 'Izin']
+            ];
+
+            data.forEach(d => {
+                wsData.push([
+                    d.tanggal, d.kelas, d.semester, 
+                    d.cp, d.tp, d.topik, d.lintas_ilmu, d.pedagogis, d.kemitraan, d.lingkungan, d.digital, 
+                    d.p5, d.catatan, d.tindak_lanjut, 
+                    d.hadir, d.sakit, d.izin
+                ]);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Jurnal_Lengkap");
+            XLSX.writeFile(wb, `Jurnal_Desain_${config.nama}.xlsx`);
+        }
+
+        function downloadPDF() {
+            const data = JSON.parse(localStorage.getItem(APP_KEY) || '[]');
+            const config = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
+            const { jsPDF } = window.jspdf;
+            
+            if(data.length === 0) return alert('Data kosong!');
+
+            const doc = new jsPDF('l', 'mm', 'a4'); // Landscape
+
+            // Kop
+            doc.setFontSize(14); doc.text(config.sekolah || 'SEKOLAH', 148.5, 15, {align: 'center'});
+            doc.setFontSize(11); doc.text(`JURNAL HARIAN GURU & DESAIN PEMBELAJARAN - ${config.ta}`, 148.5, 22, {align: 'center'});
+            doc.setFontSize(10); doc.text(`Guru: ${config.nama} | Mapel: ${config.mapel}`, 148.5, 28, {align: 'center'});
+
+            // Tabel (Kolom dipilih agar muat di PDF)
+            const rows = data.map(d => [
+                d.tanggal, 
+                d.kelas, 
+                d.topik, 
+                d.cp.substring(0, 50) + '...', // Persingkat CP
+                d.pedagogis, 
+                d.digital,
+                d.catatan,
+                `${d.hadir}/${d.sakit}/${d.izin}`
+            ]);
+
+            doc.autoTable({
+                head: [['Tgl', 'Kelas', 'Topik', 'Capaian Pembelajaran (Ringkas)', 'Pedagogis', 'Digital', 'Catatan', 'H/S/I']],
+                body: rows,
+                startY: 35,
+                styles: { fontSize: 8, cellPadding: 2 },
+                headStyles: { fillColor: [79, 70, 229] },
+                columnStyles: {
+                    3: { cellWidth: 45 }, // CP column wider
+                    6: { cellWidth: 40 }  // Catatan column wider
+                }
+            });
+
+            doc.save(`Jurnal_PDF_${config.nama}.pdf`);
+        }
+    </script>
+</body>
+</html>
